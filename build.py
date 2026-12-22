@@ -274,12 +274,12 @@ def render(items: list[dict]) -> str:
         authors = ", ".join(f"<b>{esc(a)}</b>" if a == AUTHOR else esc(a) for a in w["authors"])
         first = w["links"][0][1] if w["links"] else None
         title = f'<a href="{esc(first)}">{esc(w["title"])}</a>' if first else esc(w["title"])
-        links = "".join(f'<a class="tlink" href="{esc(url)}">{esc(label)}</a>' for label, url in w["links"])
+        links = "".join(f'<a class="tlink" href="{esc(url)}" aria-label="{esc(label)}: {esc(w["title"])}">{esc(label)}</a>' for label, url in w["links"])
         bib = ""
         if w["bibtex"]:
-            bib = ('<details class="bib"><summary class="tlink">BibTeX</summary>'
-                   f'<div class="bib-box"><button class="pill small copy" type="button">Copy</button>'
-                   f'<pre>{esc(w["bibtex"])}</pre></div></details>')
+            bib = (f'<details class="bib"><summary class="tlink" aria-label="BibTeX: {esc(w["title"])}">BibTeX</summary>'
+                   f'<div class="bib-box"><button class="pill small copy" type="button" aria-live="polite">Copy</button>'
+                   f'<pre tabindex="0" role="region" aria-label="BibTeX entry">{esc(w["bibtex"])}</pre></div></details>')
         if w.get("figure"):
             thumb = (f'<button class="thumb" type="button" data-figure="{esc(w["figure"])}" '
                      f'aria-label="Enlarge the main figure of {esc(w["title"])}">'

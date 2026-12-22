@@ -13,6 +13,7 @@
 <meta property="og:url" content="https://danesed.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAF8F3">
 <link rel="canonical" href="https://danesed.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script>
@@ -25,8 +26,13 @@
     theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   root.dataset.theme = theme;
+  document.querySelector("meta[name=theme-color]").content = theme === "dark" ? "#0D0F1F" : "#FAF8F3";
   // "#still" shows the page with nothing left to animate in: for a screenshot.
   if (location.hash !== "#still") root.classList.add("js");
+  // The folds' data, asked for now and not at the end of the page, so the cover
+  // can start drawing as soon as the page is ready.
+  window.gyri = window.fetch ? fetch("assets/gyri.json").then(function (r) { return r.json(); }) : Promise.reject();
+  window.gyri.catch(function () {});
 })();
 </script>
 <style>
@@ -56,7 +62,7 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; transition: background-color .3s ease, color .3s ease; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
   img { max-width: 100%; display: block; }
   a { color: inherit; }
   p, ol, ul { margin: 0; padding: 0; }
@@ -67,6 +73,11 @@
   h2 { font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1.04; letter-spacing: -0.02em; }
   .label { font-size: .875rem; line-height: 1.3; color: var(--ink-2); }
   section.block { padding-block: clamp(44px, 7vw, 96px); }
+  .skip { position: absolute; left: 12px; top: -48px; z-index: 10; padding: 10px 16px; border-radius: 50px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 500; }
+  .skip:focus { top: 10px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The theme changes at once: without this every colour fades at its own pace. */
+  .switching, .switching * { transition: none !important; }
   :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 8px; }
   /* On the blue cover and the navy card a blue ring disappears: cream there. */
   .cover :focus-visible, .contact :focus-visible { outline-color: var(--cream); }
@@ -78,16 +89,13 @@
 
   /* Pills */
   .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 50px; border: 0; background: var(--tint); color: var(--ink); font: 500 .94rem var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .2s ease, transform .2s var(--ease); }
-  .pill:hover { background: color-mix(in srgb, var(--ink) 13%, transparent); }
   .pill:active { transform: scale(.97); }
   .pill.solid { background: var(--ink); color: var(--bg); }
-  .pill.solid:hover { background: color-mix(in srgb, var(--ink) 85%, var(--bg)); }
   .pill.small { min-height: 34px; padding: 0 14px; font-size: .82rem; }
-  .pill .arrow { transition: transform .25s var(--ease); }
-  .pill:hover .arrow { transform: translateY(3px); }
+  .pill .arrow { transition: transform .2s var(--ease); }
 
   /* Navigation */
-  header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); transition: box-shadow .3s ease; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); transition: box-shadow .2s ease; }
   header.scrolled { box-shadow: 0 1px 0 var(--line); }
   .bar { display: flex; align-items: center; gap: 22px; height: 64px; }
   .brand { display: flex; align-items: center; gap: 10px; font: 400 1.3rem var(--serif); letter-spacing: -0.02em; text-decoration: none; margin-right: auto; white-space: nowrap; }
@@ -95,17 +103,29 @@
   nav { display: flex; gap: 24px; font-size: .94rem; }
   nav a { text-decoration: none; color: var(--ink-2); position: relative; padding: 4px 0; }
   nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 6px; background: currentColor; -webkit-mask: var(--wave) repeat-x left center / 8px 6px; mask: var(--wave) repeat-x left center / 8px 6px; opacity: 0; transition: opacity .2s ease; }
-  nav a:hover, nav a.here { color: var(--ink); }
+  nav a.here { color: var(--ink); }
   nav a.here::after { opacity: .8; }
   .theme { display: inline-flex; padding: 3px; gap: 2px; border-radius: 50px; background: var(--tint); border: 0; cursor: pointer; }
-  .theme span { width: 30px; height: 28px; border-radius: 50px; display: grid; place-items: center; color: var(--ink-3); transition: background-color .25s ease, color .25s ease; }
+  .theme span { width: 30px; height: 28px; border-radius: 50px; display: grid; place-items: center; color: var(--ink-3); transition: background-color .2s ease, color .2s ease; }
   .theme svg { width: 15px; height: 15px; }
   [data-theme="light"] .theme .sun, [data-theme="dark"] .theme .moon { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px var(--line); }
-  @media (max-width: 720px) { nav { display: none; } }
+  /* On a phone the section links stay, as a row under the name that scrolls sideways. */
+  @media (max-width: 720px) {
+    html { scroll-padding-top: 112px; }
+    .bar { flex-wrap: wrap; height: auto; gap: 0 16px; padding-top: 10px; }
+    .bar .brand { height: 44px; }
+    nav { order: 3; width: 100%; gap: 22px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; margin-top: 2px; font-size: .9rem; }
+    /* The fade says there is more to the right, and goes when there is not. */
+    nav.more { -webkit-mask: linear-gradient(to right, #000 85%, transparent); mask: linear-gradient(to right, #000 85%, transparent); }
+    nav::-webkit-scrollbar { display: none; }
+    nav a { flex: none; padding: 6px 0; }
+    nav a::after { bottom: -1px; }
+    .year-mark { top: 120px; }
+  }
 
   /* The cover: the blue field, the folds moving on it, and noise over both. */
   .cover { position: relative; overflow: hidden; border-radius: var(--card); background: var(--blue); color: var(--cream); min-height: clamp(500px, 58vw, 640px); display: grid; align-content: space-between; gap: 36px; padding: clamp(24px, 4.4vw, 56px); isolation: isolate; }
-  .cover canvas.folds { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; --fit: width; --scale: .93; }
+  .cover canvas.folds { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; --fit: width; --scale: .93; --axis: 236; --from: .4; --head: 0; }
   /* Gaussian noise, drawn by the page and laid over the field: the grain of the
      printed cover, and where every sample of a generative model begins. */
   .noise { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5; mix-blend-mode: soft-light; background-size: 180px 180px; }
@@ -116,14 +136,11 @@
   .cover .lead { font: 400 clamp(1.25rem, 2.2vw, 1.7rem)/1.22 var(--serif); letter-spacing: -0.012em; }
   .cover .sub { font-size: .95rem; color: rgba(255,252,236,.86); }
   .cover .pill { background: rgba(255,252,236,.16); color: var(--cream); }
-  .cover .pill:hover { background: rgba(255,252,236,.28); }
   .cover .pill.solid { background: var(--cream); color: var(--navy); }
-  .cover .pill.solid:hover { background: #fff; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   /* Where to find me, one round button each. */
   .socials { display: flex; flex-wrap: wrap; gap: 7px; }
-  .social { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,252,236,.16); color: var(--cream); text-decoration: none; font: 600 .66rem var(--sans); letter-spacing: -.01em; transition: background-color .2s ease; }
-  .social:hover { background: var(--cream); color: var(--navy); }
+  .social { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,252,236,.16); color: var(--cream); text-decoration: none; font: 600 .75rem var(--sans); letter-spacing: -.02em; transition: background-color .2s ease; }
   .social svg { width: 17px; height: 17px; fill: currentColor; }
   /* The name comes up from behind its own baseline, and the rest follows. */
   .rise { display: block; overflow: hidden; padding-bottom: .08em; }
@@ -134,11 +151,17 @@
   @keyframes fade { to { opacity: 1; } }
   .js .cover .wave.fade { animation-name: fade-wave; }
   @keyframes fade-wave { to { opacity: .7; } }
-  @media (max-width: 720px) {
-    /* On a phone the folds get a strip of their own under the words. */
-    .cover { min-height: 0; align-content: start; padding-bottom: 262px; }
-    .cover canvas.folds { inset: auto 0 0 0; height: 240px; --fit: cover; --scale: 1; }
+  @media (max-width: 1120px) {
+    /* Where the drawing has no empty third left for the words, the folds get a
+       strip of their own under them. */
+    .cover { --strip: max(290px, calc(32vw + 50px)); min-height: 0; align-content: start; padding-bottom: calc(var(--strip) + 22px); }
+    .cover canvas.folds { inset: auto 0 0 0; height: var(--strip); --fit: cover; --scale: 1; --axis: 24; --from: 0; --head: 50; }
     .cover-foot { max-width: none; }
+  }
+  /* Seven round buttons on one row, not six and an orphan. */
+  @media (min-width: 360px) and (max-width: 430px) {
+    .socials { display: grid; grid-template-columns: repeat(7, minmax(0, 40px)); gap: 6px; }
+    .social { width: auto; height: auto; aspect-ratio: 1; }
   }
 
   /* The wave rule of the cover, used as the rule between the parts of the page:
@@ -160,6 +183,7 @@
   .pub-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px; }
   .filters { display: flex; flex-wrap: wrap; gap: 6px; }
   .filters .pill[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .filters .n { font-variant-numeric: tabular-nums; opacity: .6; margin-left: -2px; }
   .year { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 clamp(16px, 3vw, 40px); }
   .year-mark { font: 400 clamp(1.6rem, 2.6vw, 2.1rem)/1 var(--serif); letter-spacing: -0.02em; color: var(--mark); position: sticky; top: 84px; align-self: start; }
   .pubs { display: grid; }
@@ -184,13 +208,11 @@
   [data-theme="dark"] .pub[data-kind] .kind.award { color: #FFB3A3; }
   .pub-title { font-size: clamp(1.12rem, 1.8vw, 1.3rem); line-height: 1.24; letter-spacing: -0.012em; text-wrap: pretty; }
   .pub-title a { text-decoration: none; }
-  .pub-title a:hover { text-decoration: underline wavy 1px; text-underline-offset: 5px; text-decoration-color: var(--mark); }
   .pub-authors { font-size: .92rem; color: var(--ink-2); }
   .pub-authors b { font-weight: 600; color: var(--ink); }
   .pub-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; align-items: baseline; font-size: .9rem; }
   /* Links read as words, underlined, in the link colour; the targets stay at least 24px tall. */
   .tlink { display: inline-flex; align-items: center; min-height: 28px; color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent); cursor: pointer; }
-  .tlink:hover { text-decoration-color: currentColor; }
   .bib { display: contents; }
   .bib summary { list-style: none; }
   .bib summary::-webkit-details-marker { display: none; }
@@ -207,9 +229,12 @@
     .thumb { padding: 3px; } .thumb.none { padding: 0 18%; }
   }
   /* A figure, enlarged. */
-  dialog.figure { border: 0; padding: 14px; border-radius: 20px; background: #fff; max-width: min(1000px, 94vw); box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+  dialog.figure { border: 0; padding: 14px; border-radius: 20px; background: #fff; max-width: min(1000px, 94vw); overscroll-behavior: contain; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
   dialog.figure::backdrop { background: rgba(10,12,30,.6); backdrop-filter: blur(4px); }
-  dialog.figure img { max-width: 100%; max-height: 82vh; margin: 0 auto; cursor: zoom-out; }
+  dialog.figure img { max-width: 100%; max-height: 70vh; margin: 0 auto; cursor: zoom-out; }
+  dialog.figure .close { display: flex; margin: 0 0 10px auto; background: rgba(25,25,25,.06); color: #191919; }
+  dialog.figure p { max-width: 70ch; margin: 12px auto 2px; font: 400 1rem/1.3 var(--serif); color: #191919; text-align: center; text-wrap: balance; }
+  dialog.figure p span { display: block; margin-top: 4px; font: .8rem var(--sans); color: rgba(25,25,25,.62); }
 
   /* Experience, set like the printed CV: one column, the part's name on the left,
      the entries with their dates on the right. */
@@ -241,16 +266,43 @@
   .contact .label { color: rgba(255,252,236,.75); }
   .contact h2 { max-width: 14ch; }
   .contact .mail { font: 400 clamp(1.1rem, 2.2vw, 1.5rem) var(--serif); color: var(--cream); text-decoration: none; overflow-wrap: anywhere; justify-self: start; }
-  .contact .mail:hover { text-decoration: underline wavy 1px; text-underline-offset: 6px; }
   .contact .wave { width: min(330px, 100%); }
   .contact .actions { max-width: 440px; }
   .contact .pill { background: rgba(255,252,236,.14); color: var(--cream); }
-  .contact .pill:hover { background: rgba(255,252,236,.26); }
   @media (max-width: 720px) { .contact { padding-bottom: 200px; } .contact canvas.folds { inset: auto 0 0 0; height: 190px; --fit: cover; --scale: 1; } .contact .actions { max-width: none; } }
 
   footer { padding-block: 30px 44px; color: var(--ink-3); font-size: .84rem; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; }
+  footer .wrap > :last-child { max-width: 75ch; }
+  footer sub { line-height: 0; }
   footer a { color: var(--ink-2); }
+  footer button { min-height: 24px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: underline; cursor: pointer; }
+
+  /* A finger needs 44 by 44 points: small controls grow on a touch screen. */
+  @media (pointer: coarse) {
+    .pill.small { min-height: 44px; padding: 0 16px; }
+    footer button { min-height: 44px; }
+    .tlink { min-height: 44px; }
+    .pub-links { gap: 0 20px; }
+    .theme span { width: 40px; height: 38px; }
+    nav a { padding: 12px 0; }
+    nav a::after { bottom: 5px; }
+  }
+
+  /* Hover only for a pointer that can hover: on a touch screen a tap would leave it on. */
+  @media (hover: hover) {
+    .pill:hover { background: color-mix(in srgb, var(--ink) 13%, transparent); }
+    .pill.solid:hover { background: color-mix(in srgb, var(--ink) 85%, var(--bg)); }
+    .pill:hover .arrow { transform: translateY(3px); }
+    nav a:hover { color: var(--ink); }
+    .cover .pill:hover { background: rgba(255,252,236,.28); }
+    .cover .pill.solid:hover { background: #fff; }
+    .social:hover { background: var(--cream); color: var(--navy); }
+    .pub-title a:hover { text-decoration: underline wavy 1px; text-underline-offset: 5px; text-decoration-color: var(--mark); }
+    .tlink:hover { text-decoration-color: currentColor; }
+    .contact .mail:hover { text-decoration: underline wavy 1px; text-underline-offset: 6px; }
+    .contact .pill:hover { background: rgba(255,252,236,.26); }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -262,6 +314,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#research">Skip to content</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
@@ -281,7 +334,7 @@
       <a href="#projects">Software</a>
       <a href="#contact">Contact</a>
     </nav>
-    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
+    <button class="theme" id="theme" type="button" aria-label="Switch theme">
       <span class="sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
       <span class="moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
     </button>
@@ -347,6 +400,7 @@
         <button class="pill small" type="button" data-filter="preprint" aria-pressed="false">Preprints</button>
       </div>
     </div>
+    <p class="sr" role="status" id="shown"></p>
 <!--PUBLICATIONS-->
   </div>
 </section>
@@ -410,6 +464,11 @@
         <div class="project-links"><a class="tlink" href="https://huggingface.co/spaces/danesed/WaveDiT-demo" target="_blank" rel="noopener">Demo</a><a class="tlink" href="https://danesed.github.io/wavedit-page/" target="_blank" rel="noopener">Project page</a><a class="tlink" href="https://github.com/sisinflab/WaveDiT/tree/macos-app" target="_blank" rel="noopener">GitHub</a></div>
       </li>
       <li class="project">
+        <div><h3>gpuq</h3><p class="what">Linux command-line tool</p></div>
+        <p>A GPU job queue for one shared server: put it in front of a command, and it runs when a GPU has room.</p>
+        <div class="project-links"><a class="tlink" href="https://github.com/Danesed/gpuq" target="_blank" rel="noopener">GitHub</a></div>
+      </li>
+      <li class="project">
         <div><h3>μStats</h3><p class="what">macOS app</p></div>
         <p>System statistics in the Mac menu bar, drawn to the pixel.</p>
         <div class="project-links"><a class="tlink" href="https://danesed.github.io/muStats/" target="_blank" rel="noopener">Website</a><a class="tlink" href="https://github.com/Danesed/muStats" target="_blank" rel="noopener">GitHub</a></div>
@@ -453,35 +512,58 @@
 <footer>
   <div class="wrap">
     <span>© Danilo Danese</span>
-    <span>The moving curves are cortical folds traced from my brain MRI. Publications from <a href="https://dblp.org/pid/372/0698">dblp</a>.</span>
+    <span>The curves are cortical folds traced from my brain MRI. On the cover they leave Gaussian noise along <i>x<sub>t</sub></i> = (1 − <i>t</i>) <i>ε</i> + <i>t</i> <i>x</i>, the straight path of flow matching. Publications from <a href="https://dblp.org/pid/372/0698">dblp</a>. <button type="button" id="pause" hidden>Pause the motion</button></span>
   </div>
 </footer>
 
-<dialog class="figure" id="figure"><img alt="The paper's main figure, enlarged"></dialog>
+<dialog class="figure" id="figure" aria-label="Figure"><button class="pill small close" type="button">Close</button><img alt="The paper's main figure, enlarged"><p></p></dialog>
 
 <script>
 const root = document.documentElement;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Theme
-document.getElementById("theme").addEventListener("click", () => {
+const themeButton = document.getElementById("theme");
+const nameTheme = () => themeButton.setAttribute("aria-label", root.dataset.theme === "dark" ? "Switch to the light theme" : "Switch to the dark theme");
+nameTheme();
+themeButton.addEventListener("click", () => {
+  root.classList.add("switching");
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  document.querySelector("meta[name=theme-color]").content = root.dataset.theme === "dark" ? "#0D0F1F" : "#FAF8F3";
+  nameTheme();
+  getComputedStyle(root).color;   // apply the colours now, with no transition
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("switching")));
   try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
 });
 
 // The header draws its rule once the page has moved, and the navigation marks the
 // section being read with the wave.
 const header = document.getElementById("header");
+const nav = document.querySelector("nav");
 const links = [...document.querySelectorAll("nav a")];
+const fade = () => nav.classList.toggle("more", nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 2);
+nav.addEventListener("scroll", fade, { passive: true });
+new ResizeObserver(fade).observe(nav);
+let marked = -1;
 const sections = links.map(a => document.querySelector(a.getAttribute("href")));
 function place() {
   header.classList.toggle("scrolled", scrollY > 8);
   const line = innerHeight * 0.35;
   let current = -1;
   sections.forEach((section, index) => { if (section && section.getBoundingClientRect().top < line) current = index; });
-  links.forEach((a, index) => a.classList.toggle("here", index === current));
+  if (current === marked) return;
+  marked = current;
+  links.forEach((a, index) => {
+    a.classList.toggle("here", index === current);
+    if (index === current) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  });
+  // On a phone the row scrolls sideways: keep the marked section in it.
+  const here = links[Math.max(current, 0)];
+  nav.scrollLeft += here.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - here.offsetWidth) / 2;
 }
-addEventListener("scroll", place, { passive: true });
+// At most once a frame: a fast scroll fires many events between two paints.
+let placing = 0;
+addEventListener("scroll", () => { if (!placing) placing = requestAnimationFrame(() => { placing = 0; place(); }); }, { passive: true });
 place();
 
 // The address is written with [at] and put together only on a click, so it is not
@@ -490,7 +572,11 @@ for (const link of document.querySelectorAll("[data-mail]")) {
   link.addEventListener("click", event => {
     event.preventDefault();
     const [user, domain] = link.dataset.mail.split("|");
-    location.href = "mailto:" + user + "@" + domain;
+    const address = user + "@" + domain;
+    // Without a mail app a mailto link does nothing: the address is written out
+    // in full first, so the reader can still copy it.
+    if (link.classList.contains("mail")) link.textContent = address;
+    location.href = "mailto:" + address;
   });
 }
 
@@ -504,12 +590,17 @@ if (pubs.length) {
     const kind = button.dataset.filter;
     const count = kind === "all" ? pubs.length : pubs.filter(p => p.dataset.kind === kind).length;
     if (!count) { button.hidden = true; continue; }
+    const n = document.createElement("span");
+    n.className = "n"; n.textContent = count;
+    n.setAttribute("aria-label", count === 1 ? "1 paper" : count + " papers");
+    button.append(n);
     button.addEventListener("click", () => {
       for (const other of filters.querySelectorAll("button")) other.setAttribute("aria-pressed", other === button);
       for (const pub of pubs) { pub.hidden = kind !== "all" && pub.dataset.kind !== kind; }
       for (const year of document.querySelectorAll(".year")) {
         year.classList.toggle("empty", !year.querySelector(".pub:not([hidden])"));
       }
+      document.getElementById("shown").textContent = "Publications shown: " + count;
     });
   }
 }
@@ -519,11 +610,13 @@ for (const button of document.querySelectorAll(".bib .copy")) {
     try {
       await navigator.clipboard.writeText(text);
       button.textContent = "Copied";
-      setTimeout(() => { button.textContent = "Copy"; }, 1400);
+      setTimeout(() => { button.textContent = "Copy"; }, 1600);
     } catch (e) {
       const range = document.createRange();
       range.selectNodeContents(button.parentElement.querySelector("pre"));
       const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
+      button.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "Press ⌘C" : "Press Ctrl+C";
+      setTimeout(() => { button.textContent = "Copy"; }, 2400);
     }
   });
 }
@@ -531,22 +624,33 @@ const figure = document.getElementById("figure");
 for (const thumb of document.querySelectorAll(".thumb[data-figure]")) {
   thumb.addEventListener("click", () => {
     if (!figure.showModal) return;
+    const pub = thumb.closest(".pub");
     figure.querySelector("img").src = thumb.dataset.figure;
+    const caption = figure.querySelector("p");
+    caption.textContent = pub.querySelector(".pub-title").textContent;
+    const venue = document.createElement("span");
+    // the separators of the venue line are drawn by CSS, so they are put back here
+    venue.textContent = [...pub.querySelector(".pub-venue").childNodes].map(n => n.textContent.trim()).filter(Boolean).join(" · ");
+    caption.append(venue);
     figure.showModal();
   });
 }
 figure.addEventListener("click", () => figure.close());
 
+// The pause button in the footer stops everything that moves by itself.
+let paused = false;
+
 // Gaussian noise. Each pixel of a tile is a draw from a normal distribution
 // (Box-Muller), and the tile is laid over a field as its grain. On the cover the
 // grain is still, as on the printed thesis. In the contact card it changes a few
 // times a second, the way film grain does, and only while the card is on screen.
+const gaussian = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 function gaussianTile(size) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const context = canvas.getContext("2d"), image = context.createImageData(size, size), data = image.data;
   for (let i = 0; i < data.length; i += 4) {
-    const z = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+    const z = gaussian();
     const value = Math.max(0, Math.min(255, 128 + z * 46));
     data[i] = data[i + 1] = data[i + 2] = value; data[i + 3] = 255;
   }
@@ -559,15 +663,17 @@ if (noiseLayers.length) {
   for (const layer of noiseLayers) layer.style.backgroundImage = first;
   const live = noiseLayers.filter(layer => layer.hasAttribute("data-live"));
   if (live.length && !still) {
-    const tiles = [first, gaussianTile(180), gaussianTile(180), gaussianTile(180)];
-    let frame = 0;
+    // The three other tiles are drawn only when the card first comes on screen,
+    // so they cost nothing at load.
+    let tiles = null, frame = 0;
     const onScreen = new Set();
     const watch = new IntersectionObserver(entries => {
       for (const entry of entries) entry.isIntersecting ? onScreen.add(entry.target) : onScreen.delete(entry.target);
+      if (onScreen.size && !tiles) tiles = [first, gaussianTile(180), gaussianTile(180), gaussianTile(180)];
     });
     for (const layer of live) watch.observe(layer);
     setInterval(() => {
-      if (document.hidden || !onScreen.size) return;
+      if (paused || document.hidden || !onScreen.size || !tiles) return;
       frame++;
       for (const layer of onScreen) layer.style.backgroundImage = tiles[frame % tiles.length];
     }, 140);
@@ -577,7 +683,7 @@ if (noiseLayers.length) {
 // The folds. Each frame is one sagittal slice of my brain MRI: four curves, the
 // grey/white boundary at four depths. The drawing moves slowly from one slice to
 // the next and back, so the folds change the way they do when you scroll through a
-// scan, and the pointer nudges it a slice either way. It rests where the thesis
+// scan, and the pointer nudges it a slice either way. The cover first draws them out of noise. It rests where the thesis
 // cover was cut, runs only while it is on screen, and stands still for anyone who
 // asked their system for less motion.
 class Folds {
@@ -588,15 +694,17 @@ class Folds {
     this.colors = this.navy ? ["#FFFCEC", "#9DB0FF", "#FF6A4D", "#133BFF"] : data.colors;
     this.position = data.rest; this.direction = 1; this.visible = false; this.last = 0;
     this.nudge = 0; this.lean = 0;
+    this.t = 1; this.run = null; this.ink = 0.5;
     new ResizeObserver(() => this.resize()).observe(canvas);
     new IntersectionObserver(entries => { this.visible = entries[0].isIntersecting; this.start(); }).observe(canvas);
     document.addEventListener("visibilitychange", () => this.start());
     const card = canvas.parentElement;
+    card.addEventListener("pointerenter", () => { this.box = card.getBoundingClientRect(); });
     card.addEventListener("pointermove", event => {
-      const box = card.getBoundingClientRect();
+      const box = this.box || (this.box = card.getBoundingClientRect());
       this.nudge = ((event.clientX - box.left) / box.width - 0.5) * 1.6;
     });
-    card.addEventListener("pointerleave", () => { this.nudge = 0; });
+    card.addEventListener("pointerleave", () => { this.nudge = 0; this.box = null; });
     this.resize();
   }
   resize() {
@@ -607,24 +715,81 @@ class Folds {
     this.canvas.height = Math.round(box.height * scale);
     const style = getComputedStyle(this.canvas);
     this.cover = style.getPropertyValue("--fit").trim() === "cover";
-    this.scale = parseFloat(style.getPropertyValue("--scale")) || 1;
+    const number = name => parseFloat(style.getPropertyValue(name)) || 0;
+    this.scale = number("--scale") || 1;
+    this.axisY = number("--axis"); this.from = number("--from"); this.head = number("--head") * scale;
+    this.margin = parseFloat(getComputedStyle(this.canvas.parentElement).paddingRight);
+    this.mono = style.getPropertyValue("--mono");
     this.draw();
+  }
+  idle() { return still || !this.visible || document.hidden || (paused && !this.run); }
+  // Flow matching's straight path, x_t = (1 - t) e + t x. x is the height of a
+  // curve at each of its points, e is drawn from a normal distribution, one
+  // independent draw per point, centred on the curve's mean height and narrow
+  // enough (Folds.spread) to stay clear of the words above it. There is no
+  // model here: the end of the path is known, it is the slice being shown.
+  sample() {
+    this.noise = this.data.frames[this.data.rest].map(curve => {
+      const y = curve.filter((_, i) => i % 2);
+      const mean = y.reduce((a, b) => a + b) / y.length;
+      return y.map(() => mean + Folds.spread * gaussian());
+    });
+  }
+  // Once, from noise to the folds.
+  play() { this.sample(); this.t = 0; this.ink = 1; this.run = { time: 0 }; this.draw(); this.start(); }
+  advance(elapsed) {
+    this.run.time += elapsed;
+    const u = this.run.time / Folds.flowTime;
+    this.t = u < 1 ? (1 - Math.cos(Math.PI * u)) / 2 : 1;
+    // Arrived, the axis fades back to half its ink.
+    this.ink = 1 - 0.5 * Math.max(0, Math.min(1, (u - 1) * 4));
+    if (u >= 1.25) this.run = null;
+  }
+  // The axis of t, drawn on the field like the scale of a blueprint: ten hairlines,
+  // a rule with its ticks, and a mark that goes from 0 to 1 with the flow. The
+  // bands are drawn after it, so it stays behind them.
+  axis() {
+    const c = this.context, k = this.canvas.width / this.canvas.clientWidth;
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, y = this.axisY;
+    const x0 = Math.max(this.margin, w * this.from), x1 = w - this.margin, x = x0 + (x1 - x0) * this.t;
+    const line = (ax, ay, bx, by, alpha) => {
+      c.globalAlpha = alpha * this.ink; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+    };
+    c.save();
+    c.setTransform(k, 0, 0, k, 0, 0);
+    c.strokeStyle = c.fillStyle = "#FFFCEC"; c.lineWidth = 1; c.lineCap = "butt";
+    for (let i = 0; i <= 10; i++) {
+      const at = Math.round(x0 + (x1 - x0) * i / 10) + .5;
+      line(at, y, at, h, .12);
+      line(at, y - (i % 5 ? 3 : 6), at, y, .6);
+    }
+    line(x0, y + .5, x1, y + .5, .3);
+    line(x0, y + .5, x, y + .5, .8);
+    c.setLineDash([3, 4]); line(x, y, x, h, .6); c.setLineDash([]);
+    c.globalAlpha = this.ink; c.beginPath(); c.arc(x, y + .5, 2.5, 0, 2 * Math.PI); c.fill();
+    c.globalAlpha = .9 * this.ink; c.font = "12px " + this.mono; c.textBaseline = "alphabetic";
+    // The words keep inside the ends of the rule.
+    const word = "t = " + this.t.toFixed(2), half = c.measureText(word).width / 2;
+    c.textAlign = "center";
+    c.fillText(word, Math.max(x0 + half, Math.min(x1 - half, x)), y - 11);
+    c.restore();
   }
   // One loop at most, and none while the canvas is off screen or the tab is hidden.
   start() {
-    if (this.running || still || !this.visible || document.hidden) return;
+    if (this.running || this.idle()) return;
     this.running = true;
     requestAnimationFrame(t => this.tick(t));
   }
   tick(time) {
-    if (!this.visible || document.hidden) { this.last = 0; this.running = false; return; }
+    if (this.idle()) { this.last = 0; this.running = false; return; }
     // Thirty frames a second is more than a shape that takes nine seconds to
     // change needs; the rest of each second is left to the page.
     if (time - this.last >= 33) {
       const elapsed = this.last ? Math.min(time - this.last, 100) : 0;
       this.last = time;
       const top = this.data.frames.length - 1;
-      this.position += this.direction * elapsed / Folds.secondsPerSlice / 1000;
+      if (this.run) this.advance(elapsed);
+      if (!paused) this.position += this.direction * elapsed / Folds.secondsPerSlice / 1000;
       if (this.position >= top) { this.position = top; this.direction = -1; }
       if (this.position <= 0) { this.position = 0; this.direction = 1; }
       this.lean += (this.nudge - this.lean) * 0.06;
@@ -647,14 +812,19 @@ class Folds {
     const [vw, vh] = data.view, w = canvas.width, h = canvas.height;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = this.field; c.fillRect(0, 0, w, h);
+    if (this.axisY) this.axis();
     // Anchored to the right and bottom edges, where the folds are.
-    const s = (this.cover ? Math.max(w / vw, h / vh) : w / vw) * this.scale;
+    const s = (this.cover ? Math.max(w / vw, (h - this.head) / vh) : w / vw) * this.scale;
     const t = data.transform, turn = t.rotate * Math.PI / 180;
     c.translate(w - vw * s, h - vh * s); c.scale(s, s);
     c.translate(t.tx, t.ty); c.translate(t.cx, t.cy); c.rotate(turn); c.translate(-t.cx, -t.cy);
     c.lineWidth = data.strokeWidth; c.lineCap = "round"; c.lineJoin = "round";
     for (let j = 0; j < data.colors.length; j++) {
       const p = this.points(j), n = p.length;
+      // The ends keep the direction of the fold, whatever the noise does.
+      const ax = p[0] - p[2], ay = p[1] - p[3], al = Math.hypot(ax, ay) || 1;
+      const bx = p[n - 2] - p[n - 4], by = p[n - 1] - p[n - 3], bl = Math.hypot(bx, by) || 1;
+      if (this.t < 1) for (let i = 1; i < n; i += 2) p[i] = (1 - this.t) * this.noise[j][i >> 1] + this.t * p[i];
       // The field again under each curve, so a band hides the ones behind it.
       c.beginPath(); c.moveTo(p[0], vh + 4000);
       for (let i = 0; i < n; i += 2) c.lineTo(p[i], p[i + 1]);
@@ -662,8 +832,6 @@ class Folds {
       c.fillStyle = this.field; c.fill();
       // The band, carried past both ends along its own direction so it never stops in mid-air.
       const far = 6000;
-      const ax = p[0] - p[2], ay = p[1] - p[3], al = Math.hypot(ax, ay) || 1;
-      const bx = p[n - 2] - p[n - 4], by = p[n - 1] - p[n - 3], bl = Math.hypot(bx, by) || 1;
       c.beginPath(); c.moveTo(p[0] + ax / al * far, p[1] + ay / al * far);
       for (let i = 0; i < n; i += 2) c.lineTo(p[i], p[i + 1]);
       c.lineTo(p[n - 2] + bx / bl * far, p[n - 1] + by / bl * far);
@@ -672,9 +840,21 @@ class Folds {
   }
 }
 Folds.secondsPerSlice = 9;
+Folds.spread = 45;
+Folds.flowTime = 4200;
 
-fetch("assets/gyri.json").then(r => r.json()).then(data => {
-  for (const canvas of document.querySelectorAll("canvas[data-folds]")) new Folds(canvas, data);
+window.gyri.then(data => {
+  const all = [...document.querySelectorAll("canvas[data-folds]")].map(canvas => new Folds(canvas, data));
+  const cover = all.find(f => !f.navy);
+  const pause = document.getElementById("pause");
+  pause.hidden = still;
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    pause.textContent = paused ? "Resume the motion" : "Pause the motion";
+    for (const f of all) f.start();
+  });
+  // The first view starts from noise, unless the page was opened further down.
+  if (!still && root.classList.contains("js") && scrollY < 100) cover.play();
 }).catch(() => {});
 </script>
 </body>

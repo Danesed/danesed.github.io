@@ -59,3 +59,7 @@ version, with the preprint as its arXiv link.
 The bands on the cover are cortical folds: the grey/white boundary at four depths,
 traced from neighbouring sagittal slices of my brain MRI. The page moves slowly from
 one slice to the next. They are the motif of my thesis cover.
+
+When the page opens, the cover draws them out of Gaussian noise along the straight path
+of flow matching, `x_t = (1 - t) e + t x`, with `t` on the axis behind them. No model
+runs: `x` is the slice being shown.
