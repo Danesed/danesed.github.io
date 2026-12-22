@@ -211,6 +211,12 @@ def figure(key: str) -> str | None:
     return path.as_posix() if key and (SITE / path).exists() else None
 
 
+def enlarged(path: str) -> str:
+    """The same picture at reading size, from papers/large/, when there is one."""
+    large = Path(path).parent / "large" / Path(path).name
+    return large.as_posix() if (SITE / large).exists() else path
+
+
 def bibtex(r: dict) -> str:
     """The record as dblp writes it in BibTeX: same key, same fields, same layout."""
     entry = {"journal": "article", "preprint": "article", "conference": "inproceedings",
@@ -251,8 +257,15 @@ def esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
+# dblp shortens journal names and numbers proceedings volumes ("xAI (4)"). The page
+# spells them out; the BibTeX keeps what dblp writes.
+VENUES = {"Medical Image Anal.": "Medical Image Analysis",
+          "Expert Syst. Appl.": "Expert Systems with Applications",
+          "CoRR": "arXiv"}
+
+
 def venue_line(w: dict) -> str:
-    venue = w.get("display_venue") or w["venue"]
+    venue = w.get("display_venue") or VENUES.get(w["venue"]) or re.sub(r"\s+\(\d+\)$", "", w["venue"])
     parts = [venue] if venue else []
     if w["kind"] == "journal" and w["volume"] and not w.get("display_venue"):
         parts[-1:] = [f"{venue} {w['volume']}"]
@@ -281,7 +294,7 @@ def render(items: list[dict]) -> str:
                    f'<div class="bib-box"><button class="pill small copy" type="button" aria-live="polite">Copy</button>'
                    f'<pre tabindex="0" role="region" aria-label="BibTeX entry">{esc(w["bibtex"])}</pre></div></details>')
         if w.get("figure"):
-            thumb = (f'<button class="thumb" type="button" data-figure="{esc(w["figure"])}" '
+            thumb = (f'<button class="thumb" type="button" data-figure="{esc(enlarged(w["figure"]))}" '
                      f'aria-label="Enlarge the main figure of {esc(w["title"])}">'
                      f'<img src="{esc(w["figure"])}" alt="" loading="lazy" decoding="async"></button>')
         else:

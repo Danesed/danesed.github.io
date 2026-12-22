@@ -111,7 +111,7 @@
   [data-theme="light"] .theme .sun, [data-theme="dark"] .theme .moon { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px var(--line); }
   /* On a phone the section links stay, as a row under the name that scrolls sideways. */
   @media (max-width: 720px) {
-    html { scroll-padding-top: 112px; }
+    html { scroll-padding-top: 132px; }
     .bar { flex-wrap: wrap; height: auto; gap: 0 16px; padding-top: 10px; }
     .bar .brand { height: 44px; }
     nav { order: 3; width: 100%; gap: 22px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; margin-top: 2px; font-size: .9rem; }
@@ -125,7 +125,7 @@
 
   /* The cover: the blue field, the folds moving on it, and noise over both. */
   .cover { position: relative; overflow: hidden; border-radius: var(--card); background: var(--blue); color: var(--cream); min-height: clamp(500px, 58vw, 640px); display: grid; align-content: space-between; gap: 36px; padding: clamp(24px, 4.4vw, 56px); isolation: isolate; }
-  .cover canvas.folds { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; --fit: width; --scale: .93; --axis: 236; --from: .4; --head: 0; }
+  .cover canvas.folds { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; --fit: width; --scale: .93; }
   /* Gaussian noise, drawn by the page and laid over the field: the grain of the
      printed cover, and where every sample of a generative model begins. */
   .noise { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5; mix-blend-mode: soft-light; background-size: 180px 180px; }
@@ -154,8 +154,8 @@
   @media (max-width: 1120px) {
     /* Where the drawing has no empty third left for the words, the folds get a
        strip of their own under them. */
-    .cover { --strip: max(290px, calc(32vw + 50px)); min-height: 0; align-content: start; padding-bottom: calc(var(--strip) + 22px); }
-    .cover canvas.folds { inset: auto 0 0 0; height: var(--strip); --fit: cover; --scale: 1; --axis: 24; --from: 0; --head: 50; }
+    .cover { --strip: max(260px, calc(32vw + 20px)); min-height: 0; align-content: start; padding-bottom: calc(var(--strip) + 22px); }
+    .cover canvas.folds { inset: auto 0 0 0; height: var(--strip); --fit: cover; --scale: 1; --head: 20; }
     .cover-foot { max-width: none; }
   }
   /* Seven round buttons on one row, not six and an orphan. */
@@ -188,13 +188,13 @@
   .year-mark { font: 400 clamp(1.6rem, 2.6vw, 2.1rem)/1 var(--serif); letter-spacing: -0.02em; color: var(--mark); position: sticky; top: 84px; align-self: start; }
   .pubs { display: grid; }
   .pub { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 24px; align-items: start; padding: 22px 0; border-top: 1px solid var(--line); }
-  .pub:first-child { border-top: 0; padding-top: 0; }
+  .pub:first-child, .pub.first { border-top: 0; padding-top: 0; }
   /* The paper's main figure. Figures are drawn for white paper, so the tile stays white in both themes. */
-  .thumb { width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: #fff; border: 1px solid var(--line); padding: 5px; display: grid; place-items: center; cursor: zoom-in; }
-  .thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .thumb { width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: #fff; border: 1px solid var(--line); padding: 5px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; cursor: zoom-in; }
+  .thumb img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
   .thumb.none { background: var(--blue); color: var(--cream); border: 0; cursor: default; padding: 0 22%; }
   .thumb.none .wave { width: 100%; }
-  .pub-body { display: grid; gap: 6px; min-width: 0; }
+  .pub-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
   .pub-venue { font-size: .86rem; color: var(--ink-2); }
   /* The kind of paper, as a word in its colour: what the filter above sorts by. */
   .kind { font-weight: 600; color: var(--ink-3); }
@@ -206,9 +206,9 @@
   .pub[data-kind] .kind.award::before { content: " · "; font-weight: 400; color: var(--ink-3); }
   .pub[data-kind] .kind.award::after { content: none; }
   [data-theme="dark"] .pub[data-kind] .kind.award { color: #FFB3A3; }
-  .pub-title { font-size: clamp(1.12rem, 1.8vw, 1.3rem); line-height: 1.24; letter-spacing: -0.012em; text-wrap: pretty; }
+  .pub-title { font-size: clamp(1.12rem, 1.8vw, 1.3rem); line-height: 1.24; letter-spacing: -0.012em; }
   .pub-title a { text-decoration: none; }
-  .pub-authors { font-size: .92rem; color: var(--ink-2); }
+  .pub-authors { font-size: .92rem; color: var(--ink-2); text-wrap: pretty; }
   .pub-authors b { font-weight: 600; color: var(--ink); }
   .pub-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; align-items: baseline; font-size: .9rem; }
   /* Links read as words, underlined, in the link colour; the targets stay at least 24px tall. */
@@ -216,6 +216,8 @@
   .bib { display: contents; }
   .bib summary { list-style: none; }
   .bib summary::-webkit-details-marker { display: none; }
+  /* The open entry takes a row of its own and scrolls inside it, never the page. */
+  .bib[open]::details-content { flex: 1 0 100%; min-width: 0; }
   .bib[open] summary { text-decoration-color: currentColor; }
   .bib-box { flex: 1 0 100%; position: relative; margin-top: 6px; background: var(--tint); border-radius: 10px; min-width: 0; }
   .bib-box pre { margin: 0; padding: 16px; padding-right: 84px; font: .76rem/1.55 var(--mono); overflow-x: auto; white-space: pre; }
@@ -226,12 +228,17 @@
     .year { grid-template-columns: 1fr; gap: 14px; } .year-mark { position: static; }
     /* On a phone the figure stays a small tile beside the title, not a banner. */
     .pub { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
+    .bib-box .copy { position: static; margin: 8px 8px 0; }
+    .bib-box pre { padding: 12px 16px 16px; }
     .thumb { padding: 3px; } .thumb.none { padding: 0 18%; }
   }
   /* A figure, enlarged. */
-  dialog.figure { border: 0; padding: 14px; border-radius: 20px; background: #fff; max-width: min(1000px, 94vw); overscroll-behavior: contain; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+  dialog.figure { border: 0; padding: 14px; border-radius: 20px; background: #fff; max-width: min(1400px, 94vw); overscroll-behavior: contain; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
   dialog.figure::backdrop { background: rgba(10,12,30,.6); backdrop-filter: blur(4px); }
   dialog.figure img { max-width: 100%; max-height: 70vh; margin: 0 auto; cursor: zoom-out; }
+  /* On a phone the figure keeps a readable size and scrolls sideways. */
+  dialog.figure .view { overflow-x: auto; overscroll-behavior: contain; }
+  @media (max-width: 720px) { dialog.figure .view img { width: 860px; max-width: none; max-height: none; } }
   dialog.figure .close { display: flex; margin: 0 0 10px auto; background: rgba(25,25,25,.06); color: #191919; }
   dialog.figure p { max-width: 70ch; margin: 12px auto 2px; font: 400 1rem/1.3 var(--serif); color: #191919; text-align: center; text-wrap: balance; }
   dialog.figure p span { display: block; margin-top: 4px; font: .8rem var(--sans); color: rgba(25,25,25,.62); }
@@ -269,19 +276,15 @@
   .contact .wave { width: min(330px, 100%); }
   .contact .actions { max-width: 440px; }
   .contact .pill { background: rgba(255,252,236,.14); color: var(--cream); }
-  @media (max-width: 720px) { .contact { padding-bottom: 200px; } .contact canvas.folds { inset: auto 0 0 0; height: 190px; --fit: cover; --scale: 1; } .contact .actions { max-width: none; } }
+  @media (max-width: 720px) { .contact { padding-bottom: 224px; } .contact canvas.folds { inset: auto 0 0 0; height: 224px; --fit: cover; --scale: 1; --head: 34; } .contact .actions { max-width: none; } }
 
   footer { padding-block: 30px 44px; color: var(--ink-3); font-size: .84rem; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; }
-  footer .wrap > :last-child { max-width: 75ch; }
-  footer sub { line-height: 0; }
   footer a { color: var(--ink-2); }
-  footer button { min-height: 24px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: underline; cursor: pointer; }
 
   /* A finger needs 44 by 44 points: small controls grow on a touch screen. */
   @media (pointer: coarse) {
     .pill.small { min-height: 44px; padding: 0 16px; }
-    footer button { min-height: 44px; }
     .tlink { min-height: 44px; }
     .pub-links { gap: 0 20px; }
     .theme span { width: 40px; height: 38px; }
@@ -512,11 +515,11 @@
 <footer>
   <div class="wrap">
     <span>© Danilo Danese</span>
-    <span>The curves are cortical folds traced from my brain MRI. On the cover they leave Gaussian noise along <i>x<sub>t</sub></i> = (1 − <i>t</i>) <i>ε</i> + <i>t</i> <i>x</i>, the straight path of flow matching. Publications from <a href="https://dblp.org/pid/372/0698">dblp</a>. <button type="button" id="pause" hidden>Pause the motion</button></span>
+    <span>The curves are cortical folds traced from my brain MRI. Publications from <a href="https://dblp.org/pid/372/0698">dblp</a>.</span>
   </div>
 </footer>
 
-<dialog class="figure" id="figure" aria-label="Figure"><button class="pill small close" type="button">Close</button><img alt="The paper's main figure, enlarged"><p></p></dialog>
+<dialog class="figure" id="figure" aria-label="Figure"><button class="pill small close" type="button">Close</button><div class="view"><img alt="The paper's main figure, enlarged"></div><p></p></dialog>
 
 <script>
 const root = document.documentElement;
@@ -598,7 +601,9 @@ if (pubs.length) {
       for (const other of filters.querySelectorAll("button")) other.setAttribute("aria-pressed", other === button);
       for (const pub of pubs) { pub.hidden = kind !== "all" && pub.dataset.kind !== kind; }
       for (const year of document.querySelectorAll(".year")) {
-        year.classList.toggle("empty", !year.querySelector(".pub:not([hidden])"));
+        const first = year.querySelector(".pub:not([hidden])");
+        year.classList.toggle("empty", !first);
+        for (const pub of year.querySelectorAll(".pub")) pub.classList.toggle("first", pub === first);
       }
       document.getElementById("shown").textContent = "Publications shown: " + count;
     });
@@ -633,24 +638,24 @@ for (const thumb of document.querySelectorAll(".thumb[data-figure]")) {
     venue.textContent = [...pub.querySelector(".pub-venue").childNodes].map(n => n.textContent.trim()).filter(Boolean).join(" · ");
     caption.append(venue);
     figure.showModal();
+    // Reachable by keyboard where it scrolls.
+    const view = figure.querySelector(".view");
+    view.scrollLeft = 0;
+    if (view.scrollWidth > view.clientWidth) view.tabIndex = 0; else view.removeAttribute("tabindex");
   });
 }
 figure.addEventListener("click", () => figure.close());
-
-// The pause button in the footer stops everything that moves by itself.
-let paused = false;
 
 // Gaussian noise. Each pixel of a tile is a draw from a normal distribution
 // (Box-Muller), and the tile is laid over a field as its grain. On the cover the
 // grain is still, as on the printed thesis. In the contact card it changes a few
 // times a second, the way film grain does, and only while the card is on screen.
-const gaussian = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 function gaussianTile(size) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const context = canvas.getContext("2d"), image = context.createImageData(size, size), data = image.data;
   for (let i = 0; i < data.length; i += 4) {
-    const z = gaussian();
+    const z = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
     const value = Math.max(0, Math.min(255, 128 + z * 46));
     data[i] = data[i + 1] = data[i + 2] = value; data[i + 3] = 255;
   }
@@ -673,7 +678,7 @@ if (noiseLayers.length) {
     });
     for (const layer of live) watch.observe(layer);
     setInterval(() => {
-      if (paused || document.hidden || !onScreen.size || !tiles) return;
+      if (document.hidden || !onScreen.size || !tiles) return;
       frame++;
       for (const layer of onScreen) layer.style.backgroundImage = tiles[frame % tiles.length];
     }, 140);
@@ -683,7 +688,7 @@ if (noiseLayers.length) {
 // The folds. Each frame is one sagittal slice of my brain MRI: four curves, the
 // grey/white boundary at four depths. The drawing moves slowly from one slice to
 // the next and back, so the folds change the way they do when you scroll through a
-// scan, and the pointer nudges it a slice either way. The cover first draws them out of noise. It rests where the thesis
+// scan, and the pointer nudges it a slice either way. It rests where the thesis
 // cover was cut, runs only while it is on screen, and stands still for anyone who
 // asked their system for less motion.
 class Folds {
@@ -694,7 +699,6 @@ class Folds {
     this.colors = this.navy ? ["#FFFCEC", "#9DB0FF", "#FF6A4D", "#133BFF"] : data.colors;
     this.position = data.rest; this.direction = 1; this.visible = false; this.last = 0;
     this.nudge = 0; this.lean = 0;
-    this.t = 1; this.run = null; this.ink = 0.5;
     new ResizeObserver(() => this.resize()).observe(canvas);
     new IntersectionObserver(entries => { this.visible = entries[0].isIntersecting; this.start(); }).observe(canvas);
     document.addEventListener("visibilitychange", () => this.start());
@@ -717,63 +721,10 @@ class Folds {
     this.cover = style.getPropertyValue("--fit").trim() === "cover";
     const number = name => parseFloat(style.getPropertyValue(name)) || 0;
     this.scale = number("--scale") || 1;
-    this.axisY = number("--axis"); this.from = number("--from"); this.head = number("--head") * scale;
-    this.margin = parseFloat(getComputedStyle(this.canvas.parentElement).paddingRight);
-    this.mono = style.getPropertyValue("--mono");
+    this.head = number("--head") * scale;
     this.draw();
   }
-  idle() { return still || !this.visible || document.hidden || (paused && !this.run); }
-  // Flow matching's straight path, x_t = (1 - t) e + t x. x is the height of a
-  // curve at each of its points, e is drawn from a normal distribution, one
-  // independent draw per point, centred on the curve's mean height and narrow
-  // enough (Folds.spread) to stay clear of the words above it. There is no
-  // model here: the end of the path is known, it is the slice being shown.
-  sample() {
-    this.noise = this.data.frames[this.data.rest].map(curve => {
-      const y = curve.filter((_, i) => i % 2);
-      const mean = y.reduce((a, b) => a + b) / y.length;
-      return y.map(() => mean + Folds.spread * gaussian());
-    });
-  }
-  // Once, from noise to the folds.
-  play() { this.sample(); this.t = 0; this.ink = 1; this.run = { time: 0 }; this.draw(); this.start(); }
-  advance(elapsed) {
-    this.run.time += elapsed;
-    const u = this.run.time / Folds.flowTime;
-    this.t = u < 1 ? (1 - Math.cos(Math.PI * u)) / 2 : 1;
-    // Arrived, the axis fades back to half its ink.
-    this.ink = 1 - 0.5 * Math.max(0, Math.min(1, (u - 1) * 4));
-    if (u >= 1.25) this.run = null;
-  }
-  // The axis of t, drawn on the field like the scale of a blueprint: ten hairlines,
-  // a rule with its ticks, and a mark that goes from 0 to 1 with the flow. The
-  // bands are drawn after it, so it stays behind them.
-  axis() {
-    const c = this.context, k = this.canvas.width / this.canvas.clientWidth;
-    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, y = this.axisY;
-    const x0 = Math.max(this.margin, w * this.from), x1 = w - this.margin, x = x0 + (x1 - x0) * this.t;
-    const line = (ax, ay, bx, by, alpha) => {
-      c.globalAlpha = alpha * this.ink; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
-    };
-    c.save();
-    c.setTransform(k, 0, 0, k, 0, 0);
-    c.strokeStyle = c.fillStyle = "#FFFCEC"; c.lineWidth = 1; c.lineCap = "butt";
-    for (let i = 0; i <= 10; i++) {
-      const at = Math.round(x0 + (x1 - x0) * i / 10) + .5;
-      line(at, y, at, h, .12);
-      line(at, y - (i % 5 ? 3 : 6), at, y, .6);
-    }
-    line(x0, y + .5, x1, y + .5, .3);
-    line(x0, y + .5, x, y + .5, .8);
-    c.setLineDash([3, 4]); line(x, y, x, h, .6); c.setLineDash([]);
-    c.globalAlpha = this.ink; c.beginPath(); c.arc(x, y + .5, 2.5, 0, 2 * Math.PI); c.fill();
-    c.globalAlpha = .9 * this.ink; c.font = "12px " + this.mono; c.textBaseline = "alphabetic";
-    // The words keep inside the ends of the rule.
-    const word = "t = " + this.t.toFixed(2), half = c.measureText(word).width / 2;
-    c.textAlign = "center";
-    c.fillText(word, Math.max(x0 + half, Math.min(x1 - half, x)), y - 11);
-    c.restore();
-  }
+  idle() { return still || !this.visible || document.hidden; }
   // One loop at most, and none while the canvas is off screen or the tab is hidden.
   start() {
     if (this.running || this.idle()) return;
@@ -788,8 +739,7 @@ class Folds {
       const elapsed = this.last ? Math.min(time - this.last, 100) : 0;
       this.last = time;
       const top = this.data.frames.length - 1;
-      if (this.run) this.advance(elapsed);
-      if (!paused) this.position += this.direction * elapsed / Folds.secondsPerSlice / 1000;
+      this.position += this.direction * elapsed / Folds.secondsPerSlice / 1000;
       if (this.position >= top) { this.position = top; this.direction = -1; }
       if (this.position <= 0) { this.position = 0; this.direction = 1; }
       this.lean += (this.nudge - this.lean) * 0.06;
@@ -812,7 +762,6 @@ class Folds {
     const [vw, vh] = data.view, w = canvas.width, h = canvas.height;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = this.field; c.fillRect(0, 0, w, h);
-    if (this.axisY) this.axis();
     // Anchored to the right and bottom edges, where the folds are.
     const s = (this.cover ? Math.max(w / vw, (h - this.head) / vh) : w / vw) * this.scale;
     const t = data.transform, turn = t.rotate * Math.PI / 180;
@@ -821,10 +770,6 @@ class Folds {
     c.lineWidth = data.strokeWidth; c.lineCap = "round"; c.lineJoin = "round";
     for (let j = 0; j < data.colors.length; j++) {
       const p = this.points(j), n = p.length;
-      // The ends keep the direction of the fold, whatever the noise does.
-      const ax = p[0] - p[2], ay = p[1] - p[3], al = Math.hypot(ax, ay) || 1;
-      const bx = p[n - 2] - p[n - 4], by = p[n - 1] - p[n - 3], bl = Math.hypot(bx, by) || 1;
-      if (this.t < 1) for (let i = 1; i < n; i += 2) p[i] = (1 - this.t) * this.noise[j][i >> 1] + this.t * p[i];
       // The field again under each curve, so a band hides the ones behind it.
       c.beginPath(); c.moveTo(p[0], vh + 4000);
       for (let i = 0; i < n; i += 2) c.lineTo(p[i], p[i + 1]);
@@ -832,6 +777,8 @@ class Folds {
       c.fillStyle = this.field; c.fill();
       // The band, carried past both ends along its own direction so it never stops in mid-air.
       const far = 6000;
+      const ax = p[0] - p[2], ay = p[1] - p[3], al = Math.hypot(ax, ay) || 1;
+      const bx = p[n - 2] - p[n - 4], by = p[n - 1] - p[n - 3], bl = Math.hypot(bx, by) || 1;
       c.beginPath(); c.moveTo(p[0] + ax / al * far, p[1] + ay / al * far);
       for (let i = 0; i < n; i += 2) c.lineTo(p[i], p[i + 1]);
       c.lineTo(p[n - 2] + bx / bl * far, p[n - 1] + by / bl * far);
@@ -840,21 +787,9 @@ class Folds {
   }
 }
 Folds.secondsPerSlice = 9;
-Folds.spread = 45;
-Folds.flowTime = 4200;
 
 window.gyri.then(data => {
-  const all = [...document.querySelectorAll("canvas[data-folds]")].map(canvas => new Folds(canvas, data));
-  const cover = all.find(f => !f.navy);
-  const pause = document.getElementById("pause");
-  pause.hidden = still;
-  pause.addEventListener("click", () => {
-    paused = !paused;
-    pause.textContent = paused ? "Resume the motion" : "Pause the motion";
-    for (const f of all) f.start();
-  });
-  // The first view starts from noise, unless the page was opened further down.
-  if (!still && root.classList.contains("js") && scrollY < 100) cover.play();
+  for (const canvas of document.querySelectorAll("canvas[data-folds]")) new Folds(canvas, data);
 }).catch(() => {});
 </script>
 </body>
